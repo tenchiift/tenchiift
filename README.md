@@ -1,66 +1,67 @@
-# Hi, I'm Jat 👋
+<div align="center">
 
-Diploma in Computer Science student at Kolej Profesional MARA Indera Mahkota with a strong interest in software engineering, application development, and technology-driven problem solving.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
+  <img alt="Akmal Izzat (@tenchiift) profile header" src="./assets/hero-dark.svg" width="100%" />
+</picture>
 
-I enjoy building software solutions, exploring modern development technologies, and continuously improving my technical skills through projects, experimentation, and lifelong learning.
+<br /><br />
 
-## About Me
+<a href="https://github.com/tenchiift/ArtView">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/work-artview-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/work-artview-light.svg" />
+    <img alt="ArtView iOS 12 Lock Screen Now Playing tweak" src="./assets/work-artview-dark.svg" width="100%" />
+  </picture>
+</a>
 
-- 💻 Aspiring Software Engineer
-- 🚀 Passionate about developing solutions for real-world problems
-- 📱 Interested in Mobile and Web Application Development
-- 📚 Continuously learning and expanding my technical expertise
+<a href="https://project-skor-plus-web-i94t.vercel.app/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/work-skorplus-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/work-skorplus-light.svg" />
+    <img alt="Project SkorPlus student study companion web app" src="./assets/work-skorplus-dark.svg" width="100%" />
+  </picture>
+</a>
 
-## Tech Stack
+<a href="https://github.com/tenchiift/Tee-V">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/work-teev-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/work-teev-light.svg" />
+    <img alt="Tee-V Android TV and mobile media companion" src="./assets/work-teev-dark.svg" width="100%" />
+  </picture>
+</a>
 
-### Languages
-- Python
-- JavaScript
-- SQL
+<a href="https://github.com/tenchiift/clipture">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/work-clipture-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/work-clipture-light.svg" />
+    <img alt="Clipture 100% local clipboard manager" src="./assets/work-clipture-dark.svg" width="100%" />
+  </picture>
+</a>
 
-### Frontend
-- HTML
-- CSS
+<br /><br />
 
-### Frameworks & Libraries
-- Laravel
-- React Native
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/stack-light.svg" />
+  <img alt="Tech stack and language breakdown" src="./assets/stack-dark.svg" width="100%" />
+</picture>
 
-### Databases
-- MySQL
-- Firebase Firestore
+<br /><br />
 
-### Backend & Cloud Services
-- Firebase Authentication
-- Firebase Storage
-- Firebase
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/activity-light.svg" />
+  <img alt="Contribution activity heatmap" src="./assets/activity-dark.svg" width="100%" />
+</picture>
 
-### DevOps & Version Control
-- Git
-- GitHub
-- Docker
+<br /><br />
 
-### Design & Prototyping
-- Figma
-- Claude Design
+<a href="https://www.linkedin.com/in/akmal-izzat-274483364/">LinkedIn</a>
+&nbsp;&nbsp;·&nbsp;&nbsp;
+<a href="https://builder-hub.rakyatdigital.gov.my/builders/tenchiift">Builder Hub</a>
+&nbsp;&nbsp;·&nbsp;&nbsp;
+<a href="https://builder-hub.rakyatdigital.gov.my/projects/clipture-iubt">Clipture Hub</a>
 
-## Current Focus
-
-- Software Engineering Fundamentals
-- Full-Stack Application Development
-- Mobile Application Development
-
-## Featured Projects
-
-Projects and applications currently under development will be showcased here.
-
-## Goals
-
-- Build impactful software solutions
-- Strengthen software engineering skills
-- Contribute to meaningful projects
-- Grow as a professional developer
-
----
-
-> Building, learning, and improving one project at a time.
+</div>
