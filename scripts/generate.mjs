@@ -385,58 +385,64 @@ function renderHero(user, t, avatarUri) {
 }
 
 function renderWorkCard(project, t, thumbUri) {
-  const hasThumb = Boolean(thumbUri);
-  const featured = Boolean(project.featured);
-  const accent = featured ? t.pink : t.textMuted;
+  const w = 272;
+  const h = 248;
+  const imgH = 146;
+  const cid = `work-${project.slug}-${t.id}`;
+  const lines = wrapText(project.description, 38);
 
-  const height = 132;
-  const thumbX = 636;
-  const thumbY = 14;
-  const thumbW = 176;
-  const thumbH = 104;
-  const lines = wrapText(project.description, 62);
   const pills = [];
-  let px = 28;
-  for (const tag of project.tags) {
-    const pw = Math.round(tag.length * 6.6 + 20);
+  let px = 14;
+  for (const tag of project.tags.slice(0, 2)) {
+    const pw = Math.round(tag.length * 5.9 + 14);
     pills.push(
-      `<rect x="${px}" y="89" width="${pw}" height="22" rx="6" fill="${t.chipBg}" stroke="${t.chipBorder}" stroke-width="1" />` +
-      `<text x="${px + pw / 2}" y="103.5" text-anchor="middle" fill="${t.chipText}" font-family="${FONT_MONO}" font-size="10.2" font-weight="500">${esc(tag)}</text>`
+      `<rect x="${px}" y="${h - 32}" width="${pw}" height="20" rx="5" fill="${t.chipBg}" stroke="${t.chipBorder}" stroke-width="1" />` +
+      `<text x="${px + pw / 2}" y="${h - 18.5}" text-anchor="middle" fill="${t.chipText}" font-family="${FONT_MONO}" font-size="9.2" font-weight="500">${esc(tag)}</text>`
     );
-    px += pw + 8;
+    px += pw + 6;
   }
 
-  const extraDefs = hasThumb
-    ? `
-      <clipPath id="work-${project.slug}-${t.id}-thumb">
-        <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" />
-      </clipPath>
-    `
-    : "";
+  const topBlock = thumbUri
+    ? `<image href="${thumbUri}" x="0" y="0" width="${w}" height="${imgH}" preserveAspectRatio="xMidYMid slice" />`
+    : `<rect x="0" y="0" width="${w}" height="${imgH}" fill="${t.pillBg}" fill-opacity="0.4" />` +
+      `<text x="${w / 2}" y="${imgH / 2 + 4}" text-anchor="middle" fill="${t.pink}" font-family="${FONT_MONO}" font-size="10" font-weight="600">${esc(project.status)}</text>`;
 
-  const thumbBlock = hasThumb
-    ? `
-      <image href="${thumbUri}" x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" clip-path="url(#work-${project.slug}-${t.id}-thumb)" preserveAspectRatio="xMidYMid slice" />
-      <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" fill="none" stroke="${t.border}" stroke-width="1" />
-    `
-    : `
-      <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" fill="${t.pillBg}" fill-opacity="0.45" stroke="${t.id === "dark" ? "rgba(249,168,212,0.28)" : "rgba(219,39,119,0.26)"}" stroke-width="1.1" stroke-dasharray="4 4" />
-      <text x="${thumbX + thumbW / 2}" y="${thumbY + 46}" text-anchor="middle" fill="${t.pink}" font-family="${FONT_MONO}" font-size="10" font-weight="600" letter-spacing="0.5">${esc(project.status)}</text>
-      <text x="${thumbX + thumbW / 2}" y="${thumbY + 62}" text-anchor="middle" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="9.5">Preview soon</text>
-    `;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">
+  <defs>
+    <linearGradient id="${cid}-bg" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="${t.bgTop}" />
+      <stop offset="100%" stop-color="${t.bgBottom}" />
+    </linearGradient>
+    <clipPath id="${cid}-clip">
+      <rect x="0.75" y="0.75" width="${w - 1.5}" height="${h - 1.5}" rx="12" ry="12" />
+    </clipPath>
+  </defs>
+  <rect x="0.75" y="0.75" width="${w - 1.5}" height="${h - 1.5}" rx="12" ry="12" fill="url(#${cid}-bg)" stroke="${t.border}" stroke-width="1.2" />
+  <g clip-path="url(#${cid}-clip)">
+    ${topBlock}
+    <line x1="0" y1="${imgH}" x2="${w}" y2="${imgH}" stroke="${t.border}" stroke-width="1" />
 
-  const inner = `
-    <rect x="28" y="25" width="8" height="8" rx="2" fill="${accent}" />
-    <text x="46" y="34" fill="${t.text}" font-family="${FONT_DISPLAY}" font-size="17" font-weight="700">${esc(project.title)}</text>
-    <text x="46" y="57" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5">${esc(lines[0] || "")}</text>
-    ${lines[1] ? `<text x="46" y="75" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5">${esc(lines[1])}</text>` : ""}
+    <text x="14" y="${imgH + 23}" fill="${t.text}" font-family="${FONT_DISPLAY}" font-size="14" font-weight="700">${esc(project.title)}</text>
+    <text x="14" y="${imgH + 42}" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="11.4">${esc(lines[0] || "")}</text>
+    ${lines[1] ? `<text x="14" y="${imgH + 57}" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="11.4">${esc(lines[1])}</text>` : ""}
+
     ${pills.join("")}
-    <text x="622" y="104" text-anchor="end" fill="${t.pink}" font-family="${FONT_MONO}" font-size="10.5" font-weight="600">${esc(project.cta)}</text>
+    <text x="${w - 14}" y="${h - 18.5}" text-anchor="end" fill="${t.pink}" font-family="${FONT_MONO}" font-size="9.6" font-weight="600">${esc(project.cta)}</text>
+  </g>
+</svg>
+`;
+}
 
-    <!-- Project A right-side thumbnail / preview slot -->
-    ${thumbBlock}
-  `;
-  return cardShell(height, t, `work-${project.slug}-${t.id}`, inner, extraDefs);
+function renderEmptySlotCard(t) {
+  const w = 272;
+  const h = 248;
+  const slotBg = t.id === "dark" ? "rgba(255,255,255,0.02)" : "rgba(13,16,23,0.015)";
+  const slotBorder = t.id === "dark" ? "rgba(255,255,255,0.10)" : "rgba(13,16,23,0.12)";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">
+  <rect x="0.75" y="0.75" width="${w - 1.5}" height="${h - 1.5}" rx="12" ry="12" fill="${slotBg}" stroke="${slotBorder}" stroke-width="1.2" stroke-dasharray="5 5" />
+  <text x="${w / 2}" y="${h / 2 + 4}" text-anchor="middle" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10" font-weight="500">open slot</text>
+</svg>
+`;
 }
 
 function computeLanguageBreakdown(repos) {
@@ -654,9 +660,8 @@ function buildFeaturedProjects(repos) {
       title: "Project SkorPlus",
       featured: true,
       status: "LIVE WEB APP",
-      description:
-        "Study companion for KPMIM & MAT1113: semester progress, past papers, scan & solve, and AI study buddy.",
-      tags: ["React 19", "Supabase", "Vite", "Private"],
+      description: "Study companion for KPMIM & MAT1113 with AI study buddy.",
+      tags: ["React 19", "Supabase"],
       stars: 0,
       updated: "Dec 5, 2026",
       cta: "Live ↗",
@@ -666,8 +671,8 @@ function buildFeaturedProjects(repos) {
       title: "Tee-V",
       featured: true,
       status: "ANDROID",
-      description: "Android TV and mobile media companion project maintained on GitHub.",
-      tags: ["Smali", "Java", "Android"],
+      description: "Android TV and mobile media companion maintained on GitHub.",
+      tags: ["Smali", "Android"],
       stars: teev?.stargazerCount ?? 0,
       updated: formatShortDate(teev?.pushedAt),
       cta: "Repo ↗",
@@ -677,9 +682,8 @@ function buildFeaturedProjects(repos) {
       title: "Clipture",
       featured: true,
       status: "DESKTOP TOOL",
-      description:
-        "100% local clipboard manager that organizes copy history and masks API keys or secrets on device.",
-      tags: ["TypeScript", "React", "Tailwind CSS", "Tauri"],
+      description: "100% local clipboard manager with API key masking on device.",
+      tags: ["TypeScript", "Tauri"],
       stars: clipture?.stargazerCount ?? 0,
       updated: formatShortDate(clipture?.pushedAt),
       cta: "Repo ↗",
@@ -689,10 +693,8 @@ function buildFeaturedProjects(repos) {
       title: "ArtView",
       featured: true,
       status: "IOS TWEAK",
-      description:
-        artview?.description ||
-        "Unified iOS 12 Lock Screen Now Playing tweak with .fbskin themes, native 2-page swiping, and Axon compatibility.",
-      tags: ["iOS 12", "Tweaks", ".fbskin"],
+      description: "iOS 12 Lock Screen Now Playing tweak with .fbskin themes.",
+      tags: ["iOS 12", ".fbskin"],
       stars: artview?.stargazerCount ?? 0,
       updated: formatShortDate(artview?.pushedAt),
       cta: "Repo ↗",
@@ -763,6 +765,7 @@ async function main() {
         renderWorkCard(project, theme, projectThumbs[project.slug])
       );
     }
+    fs.writeFileSync(path.join(OUT_DIR, `work-slot-${theme.id}.svg`), renderEmptySlotCard(theme));
   }
 
   console.log(

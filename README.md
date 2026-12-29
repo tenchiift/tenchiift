@@ -24,37 +24,9 @@
 
 <br /><br />
 
-<a href="https://project-skor-plus-web-i94t.vercel.app/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/work-skorplus-dark.svg?v=4" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/work-skorplus-light.svg?v=4" />
-    <img alt="Project SkorPlus student study companion web app" src="./assets/work-skorplus-dark.svg?v=4" width="100%" />
-  </picture>
-</a>
+<a href="https://project-skor-plus-web-i94t.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work-skorplus-dark.svg?v=5" /><source media="(prefers-color-scheme: light)" srcset="./assets/work-skorplus-light.svg?v=5" /><img alt="Project SkorPlus student study companion web app" src="./assets/work-skorplus-dark.svg?v=5" width="32%" /></picture></a>&nbsp;<a href="https://github.com/tenchiift/Tee-V"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work-teev-dark.svg?v=5" /><source media="(prefers-color-scheme: light)" srcset="./assets/work-teev-light.svg?v=5" /><img alt="Tee-V Android TV and mobile media companion" src="./assets/work-teev-dark.svg?v=5" width="32%" /></picture></a>&nbsp;<a href="https://github.com/tenchiift/clipture"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work-clipture-dark.svg?v=5" /><source media="(prefers-color-scheme: light)" srcset="./assets/work-clipture-light.svg?v=5" /><img alt="Clipture 100% local clipboard manager" src="./assets/work-clipture-dark.svg?v=5" width="32%" /></picture></a>
 
-<a href="https://github.com/tenchiift/Tee-V">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/work-teev-dark.svg?v=4" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/work-teev-light.svg?v=4" />
-    <img alt="Tee-V Android TV and mobile media companion" src="./assets/work-teev-dark.svg?v=4" width="100%" />
-  </picture>
-</a>
-
-<a href="https://github.com/tenchiift/clipture">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/work-clipture-dark.svg?v=4" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/work-clipture-light.svg?v=4" />
-    <img alt="Clipture 100% local clipboard manager" src="./assets/work-clipture-dark.svg?v=4" width="100%" />
-  </picture>
-</a>
-
-<a href="https://github.com/tenchiift/ArtView">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/work-artview-dark.svg?v=4" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/work-artview-light.svg?v=4" />
-    <img alt="ArtView iOS 12 Lock Screen Now Playing tweak" src="./assets/work-artview-dark.svg?v=4" width="100%" />
-  </picture>
-</a>
+<a href="https://github.com/tenchiift/ArtView"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work-artview-dark.svg?v=5" /><source media="(prefers-color-scheme: light)" srcset="./assets/work-artview-light.svg?v=5" /><img alt="ArtView iOS 12 Lock Screen Now Playing tweak" src="./assets/work-artview-dark.svg?v=5" width="32%" /></picture></a>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work-slot-dark.svg?v=5" /><source media="(prefers-color-scheme: light)" srcset="./assets/work-slot-light.svg?v=5" /><img alt="Open project slot" src="./assets/work-slot-dark.svg?v=5" width="32%" /></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/work-slot-dark.svg?v=5" /><source media="(prefers-color-scheme: light)" srcset="./assets/work-slot-light.svg?v=5" /><img alt="Open project slot" src="./assets/work-slot-dark.svg?v=5" width="32%" /></picture>
 
 <br /><br />
 
