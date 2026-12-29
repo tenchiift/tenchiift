@@ -154,6 +154,8 @@ const STACK_GROUPS = [
       { id: "javascript", label: "JS" },
       { id: "python", label: "Python" },
       { id: "php", label: "PHP" },
+      { id: "html5", label: "HTML" },
+      { id: "css3", label: "CSS" },
     ],
   },
   {
