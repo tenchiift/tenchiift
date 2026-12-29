@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - "scripts/generate.mjs"
+      - "assets/media/**"
       - ".github/workflows/refresh.yml"
 
 permissions:

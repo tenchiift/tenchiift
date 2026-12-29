@@ -4,7 +4,44 @@ import { execFileSync } from "node:child_process";
 
 const USERNAME = "tenchiift";
 const OUT_DIR = path.resolve("assets");
+const MEDIA_DIR = path.join(OUT_DIR, "media");
 const WIDTH = 840;
+
+const MIME_BY_EXT = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+};
+
+function loadMediaDataUri(stem) {
+  for (const [ext, mime] of Object.entries(MIME_BY_EXT)) {
+    const file = path.join(MEDIA_DIR, `${stem}${ext}`);
+    if (fs.existsSync(file)) {
+      const b64 = fs.readFileSync(file).toString("base64");
+      return `data:${mime};base64,${b64}`;
+    }
+  }
+  return null;
+}
+
+function wrapText(text, maxChars) {
+  const words = String(text ?? "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    if (!current) {
+      current = word;
+    } else if (current.length + 1 + word.length <= maxChars) {
+      current += ` ${word}`;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, 2);
+}
 
 const GRAPHQL_QUERY = `
 query($login: String!) {
@@ -194,18 +231,32 @@ function heroDotMatrix(t, height) {
   return rects.join("");
 }
 
-function renderHero(user, t) {
-  const height = 296;
+function renderHero(user, t, avatarUri) {
+  const hasAvatar = Boolean(avatarUri);
+  const height = hasAvatar ? 376 : 296;
+  const shiftY = hasAvatar ? 80 : 0;
   const repos = user.publicRepos?.totalCount ?? 0;
   const contribs = user.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
   const activeSince = new Date(user.createdAt).getUTCFullYear() || 2025;
+  const avSize = 84;
+  const avX = Math.round((WIDTH - avSize) / 2);
+  const avY = 54;
 
   const extraDefs = `
     <radialGradient id="hero-${t.id}-glow" cx="50%" cy="100%" r="58%">
       <stop offset="0%" stop-color="${t.dotColor}" stop-opacity="${t.id === "dark" ? "0.14" : "0.09"}" />
       <stop offset="100%" stop-color="${t.dotColor}" stop-opacity="0" />
     </radialGradient>
+    ${hasAvatar ? `<clipPath id="hero-${t.id}-av"><rect x="${avX}" y="${avY}" width="${avSize}" height="${avSize}" rx="20" ry="20" /></clipPath>` : ""}
   `;
+
+  const avatarBlock = hasAvatar
+    ? `
+    <!-- Centered avatar (Profile A) -->
+    <rect x="${avX - 3}" y="${avY - 3}" width="${avSize + 6}" height="${avSize + 6}" rx="22" ry="22" fill="none" stroke="${t.id === "dark" ? "rgba(249,168,212,0.55)" : "rgba(219,39,119,0.45)"}" stroke-width="1.6" />
+    <image href="${avatarUri}" x="${avX}" y="${avY}" width="${avSize}" height="${avSize}" clip-path="url(#hero-${t.id}-av)" preserveAspectRatio="xMidYMid slice" />
+    `
+    : "";
 
   const inner = `
     <rect x="0" y="0" width="${WIDTH}" height="${height}" fill="url(#hero-${t.id}-glow)" />
@@ -218,22 +269,24 @@ function renderHero(user, t) {
 
     <text x="${WIDTH - 36}" y="42" text-anchor="end" fill="${t.text}" font-family="${FONT_MONO}" font-size="11" font-weight="600" letter-spacing="0.3">Jertih, Terengganu <tspan fill="${t.pink}">·</tspan> MYT +08</text>
 
+    ${avatarBlock}
+
     <!-- Focal handle -->
-    <text x="${WIDTH / 2}" y="128" text-anchor="middle" fill="${t.pink}" font-family="${FONT_DISPLAY}" font-size="56" font-weight="700" letter-spacing="-1.6">@tenchiift</text>
+    <text x="${WIDTH / 2}" y="${128 + shiftY}" text-anchor="middle" fill="${t.pink}" font-family="${FONT_DISPLAY}" font-size="56" font-weight="700" letter-spacing="-1.6">@tenchiift</text>
 
     <!-- Bio -->
-    <text x="${WIDTH / 2}" y="166" text-anchor="middle" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="15.5" font-weight="400">
+    <text x="${WIDTH / 2}" y="${166 + shiftY}" text-anchor="middle" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="15.5" font-weight="400">
       Diploma in Computer Science student at KPMIM.
     </text>
-    <text x="${WIDTH / 2}" y="189" text-anchor="middle" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="15.5" font-weight="400">
+    <text x="${WIDTH / 2}" y="${189 + shiftY}" text-anchor="middle" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="15.5" font-weight="400">
       Building practical, local-first tools, iOS tweaks, and web apps from Terengganu.
     </text>
 
     <!-- Divider -->
-    <line x1="180" y1="216" x2="${WIDTH - 180}" y2="216" stroke="${t.rule}" stroke-width="1" stroke-dasharray="3 4" />
+    <line x1="180" y1="${216 + shiftY}" x2="${WIDTH - 180}" y2="${216 + shiftY}" stroke="${t.rule}" stroke-width="1" stroke-dasharray="3 4" />
 
     <!-- Real telemetry stats -->
-    <g transform="translate(0, 240)">
+    <g transform="translate(0, ${240 + shiftY})">
       <text x="270" y="0" text-anchor="middle" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10" font-weight="600" letter-spacing="1.1">PUBLIC REPOS</text>
       <text x="270" y="29" text-anchor="middle" fill="${t.text}" font-family="${FONT_DISPLAY}" font-size="25" font-weight="700">${repos}</text>
 
@@ -248,10 +301,51 @@ function renderHero(user, t) {
   return cardShell(height, t, `hero-${t.id}`, inner, extraDefs);
 }
 
-function renderWorkCard(project, t) {
-  const height = 108;
+function renderWorkCard(project, t, thumbUri) {
+  const hasThumb = Boolean(thumbUri);
   const featured = Boolean(project.featured);
   const accent = featured ? t.pink : t.textMuted;
+
+  if (hasThumb) {
+    const height = 132;
+    const thumbX = 640;
+    const thumbY = 18;
+    const thumbW = 176;
+    const thumbH = 96;
+    const lines = wrapText(project.description, 62);
+    const pills = [];
+    let px = 28;
+    for (const tag of project.tags) {
+      const pw = Math.round(tag.length * 6.6 + 20);
+      pills.push(
+        `<rect x="${px}" y="89" width="${pw}" height="22" rx="6" fill="${t.chipBg}" stroke="${t.chipBorder}" stroke-width="1" />` +
+        `<text x="${px + pw / 2}" y="103.5" text-anchor="middle" fill="${t.chipText}" font-family="${FONT_MONO}" font-size="10.2" font-weight="500">${esc(tag)}</text>`
+      );
+      px += pw + 8;
+    }
+
+    const extraDefs = `
+      <clipPath id="work-${project.slug}-${t.id}-thumb">
+        <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" />
+      </clipPath>
+    `;
+
+    const inner = `
+      <rect x="28" y="25" width="8" height="8" rx="2" fill="${accent}" />
+      <text x="46" y="34" fill="${t.text}" font-family="${FONT_DISPLAY}" font-size="17" font-weight="700">${esc(project.title)}</text>
+      <text x="46" y="57" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5">${esc(lines[0] || "")}</text>
+      ${lines[1] ? `<text x="46" y="75" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5">${esc(lines[1])}</text>` : ""}
+      ${pills.join("")}
+      <text x="622" y="104" text-anchor="end" fill="${t.pink}" font-family="${FONT_MONO}" font-size="10.5" font-weight="600">${esc(project.cta)}</text>
+
+      <!-- Project A right-side thumbnail -->
+      <image href="${thumbUri}" x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" clip-path="url(#work-${project.slug}-${t.id}-thumb)" preserveAspectRatio="xMidYMid slice" />
+      <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" fill="none" stroke="${t.border}" stroke-width="1" />
+    `;
+    return cardShell(height, t, `work-${project.slug}-${t.id}`, inner, extraDefs);
+  }
+
+  const height = 108;
 
   const badgeText = esc(project.status);
   const badgeW = Math.max(96, Math.round(badgeText.length * 7.4 + 28));
@@ -574,12 +668,20 @@ async function main() {
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
+  const avatarUri = loadMediaDataUri("avatar");
+  const projectThumbs = Object.fromEntries(
+    projects.map((p) => [p.slug, loadMediaDataUri(p.slug)])
+  );
+
   for (const theme of Object.values(THEMES)) {
-    fs.writeFileSync(path.join(OUT_DIR, `hero-${theme.id}.svg`), renderHero(user, theme));
+    fs.writeFileSync(path.join(OUT_DIR, `hero-${theme.id}.svg`), renderHero(user, theme, avatarUri));
     fs.writeFileSync(path.join(OUT_DIR, `stack-${theme.id}.svg`), renderStackCard(repos, theme));
     fs.writeFileSync(path.join(OUT_DIR, `activity-${theme.id}.svg`), renderActivityCard(calendar, theme));
     for (const project of projects) {
-      fs.writeFileSync(path.join(OUT_DIR, `work-${project.slug}-${theme.id}.svg`), renderWorkCard(project, theme));
+      fs.writeFileSync(
+        path.join(OUT_DIR, `work-${project.slug}-${theme.id}.svg`),
+        renderWorkCard(project, theme, projectThumbs[project.slug])
+      );
     }
   }
 
