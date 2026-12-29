@@ -15,7 +15,7 @@
   <rect x="0.75" y="0.75" width="838.5" height="130.5" rx="14" ry="14" fill="url(#work-clipture-dark-bg)" stroke="rgba(255,255,255,0.11)" stroke-width="1.2" />
   <g clip-path="url(#work-clipture-dark-clip)">
     
-    <rect x="28" y="25" width="8" height="8" rx="2" fill="#6c7388" />
+    <rect x="28" y="25" width="8" height="8" rx="2" fill="#f9a8d4" />
     <text x="46" y="34" fill="#f8fafc" font-family="'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Clipture</text>
     <text x="46" y="57" fill="#a6aec0" font-family="'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5">100% local clipboard manager that organizes copy history and</text>
     <text x="46" y="75" fill="#a6aec0" font-family="'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5">masks API keys or secrets on device.</text>

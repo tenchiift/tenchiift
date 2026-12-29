@@ -647,19 +647,6 @@ function buildFeaturedProjects(repos) {
 
   return [
     {
-      slug: "artview",
-      title: "ArtView",
-      featured: true,
-      status: "IOS TWEAK",
-      description:
-        artview?.description ||
-        "Unified iOS 12 Lock Screen Now Playing tweak with .fbskin themes, native 2-page swiping, and Axon compatibility.",
-      tags: ["iOS 12", "Tweaks", ".fbskin"],
-      stars: artview?.stargazerCount ?? 0,
-      updated: formatShortDate(artview?.pushedAt),
-      cta: "Repo ↗",
-    },
-    {
       slug: "skorplus",
       title: "Project SkorPlus",
       featured: true,
@@ -674,7 +661,7 @@ function buildFeaturedProjects(repos) {
     {
       slug: "teev",
       title: "Tee-V",
-      featured: false,
+      featured: true,
       status: "ANDROID",
       description: "Android TV and mobile media companion project maintained on GitHub.",
       tags: ["Smali", "Java", "Android"],
@@ -685,13 +672,26 @@ function buildFeaturedProjects(repos) {
     {
       slug: "clipture",
       title: "Clipture",
-      featured: false,
+      featured: true,
       status: "DESKTOP TOOL",
       description:
         "100% local clipboard manager that organizes copy history and masks API keys or secrets on device.",
       tags: ["TypeScript", "React", "Tailwind CSS", "Tauri"],
       stars: clipture?.stargazerCount ?? 0,
       updated: formatShortDate(clipture?.pushedAt),
+      cta: "Repo ↗",
+    },
+    {
+      slug: "artview",
+      title: "ArtView",
+      featured: true,
+      status: "IOS TWEAK",
+      description:
+        artview?.description ||
+        "Unified iOS 12 Lock Screen Now Playing tweak with .fbskin themes, native 2-page swiping, and Axon compatibility.",
+      tags: ["iOS 12", "Tweaks", ".fbskin"],
+      stars: artview?.stargazerCount ?? 0,
+      updated: formatShortDate(artview?.pushedAt),
       cta: "Repo ↗",
     },
   ];
