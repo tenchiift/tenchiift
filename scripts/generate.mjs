@@ -387,10 +387,10 @@ function renderWorkCard(project, t, thumbUri) {
   const accent = featured ? t.pink : t.textMuted;
 
   const height = 132;
-  const thumbX = 640;
-  const thumbY = 18;
+  const thumbX = 636;
+  const thumbY = 14;
   const thumbW = 176;
-  const thumbH = 96;
+  const thumbH = 104;
   const lines = wrapText(project.description, 62);
   const pills = [];
   let px = 28;
