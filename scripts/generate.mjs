@@ -433,16 +433,9 @@ function renderWorkCard(project, t, thumbUri) {
 `;
 }
 
-function renderEmptySlotCard(t) {
-  const w = 272;
-  const h = 248;
-  const slotBg = t.id === "dark" ? "rgba(255,255,255,0.02)" : "rgba(13,16,23,0.015)";
-  const slotBorder = t.id === "dark" ? "rgba(255,255,255,0.10)" : "rgba(13,16,23,0.12)";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">
-  <rect x="0.75" y="0.75" width="${w - 1.5}" height="${h - 1.5}" rx="12" ry="12" fill="${slotBg}" stroke="${slotBorder}" stroke-width="1.2" stroke-dasharray="5 5" />
-  <text x="${w / 2}" y="${h / 2 + 4}" text-anchor="middle" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10" font-weight="500">open slot</text>
-</svg>
-`;
+function renderEmptySlotCard() {
+  // Transparent spacer so a 1-project row stays left-aligned under column 1 with no visible placeholder.
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="272" height="248" viewBox="0 0 272 248" aria-hidden="true"></svg>\n`;
 }
 
 function computeLanguageBreakdown(repos) {
