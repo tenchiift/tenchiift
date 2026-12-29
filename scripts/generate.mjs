@@ -644,6 +644,7 @@ function renderActivityCard(calendar, t) {
 function buildFeaturedProjects(repos) {
   const byName = new Map(repos.map((r) => [r.name, r]));
   const artview = byName.get("ArtView");
+  const lyra = byName.get("Lyra");
   const teev = byName.get("Tee-V");
   const clipture = byName.get("clipture");
 
@@ -690,6 +691,17 @@ function buildFeaturedProjects(repos) {
       tags: ["iOS 12", ".fbskin"],
       stars: artview?.stargazerCount ?? 0,
       updated: formatShortDate(artview?.pushedAt),
+      cta: "Repo ↗",
+    },
+    {
+      slug: "lyra",
+      title: "Lyra",
+      featured: true,
+      status: "IOS TWEAK",
+      description: "Lightweight live Home Screen layout editor for iOS 12+.",
+      tags: ["iOS 12+", "Theos"],
+      stars: lyra?.stargazerCount ?? 0,
+      updated: formatShortDate(lyra?.pushedAt),
       cta: "Repo ↗",
     },
   ];
