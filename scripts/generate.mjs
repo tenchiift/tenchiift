@@ -148,35 +148,36 @@ const ICONS_DIR = path.resolve("scripts", "icons");
 
 const STACK_GROUPS = [
   {
-    title: "LANGUAGES & FRONTEND",
+    title: "LANGUAGES",
     items: [
       { id: "typescript", label: "TS" },
       { id: "javascript", label: "JS" },
       { id: "python", label: "Python" },
       { id: "php", label: "PHP" },
+    ],
+  },
+  {
+    title: "FRAMEWORKS & UI",
+    items: [
       { id: "react", label: "React" },
       { id: "tailwindcss", label: "Tailwind" },
+      { id: "laravel", label: "Laravel" },
+      { id: "flutter", label: "Flutter" },
     ],
   },
   {
     title: "BACKEND & DATABASE",
     items: [
-      { id: "laravel", label: "Laravel" },
       { id: "nodejs", label: "Node.js" },
       { id: "supabase", label: "Supabase" },
       { id: "mysql", label: "MySQL" },
     ],
   },
   {
-    title: "MOBILE",
+    title: "PLATFORMS & TOOLS",
     items: [
       { id: "apple", label: "iOS" },
       { id: "android", label: "Android" },
-    ],
-  },
-  {
-    title: "DESIGN & WORKFLOW",
-    items: [
       { id: "figma", label: "Figma" },
       { id: "recto", label: "Recto" },
       { id: "git", label: "Git" },
