@@ -157,29 +157,29 @@
 
     <rect x="49" y="356" width="742" height="11" rx="5.5" fill="#e8ecf2" />
     <g clip-path="url(#stack-bar-light)">
-      <rect x="49" y="356" width="327" height="11" fill="#db2777" /><rect x="376" y="356" width="122" height="11" fill="#0d1017" /><rect x="498" y="356" width="117" height="11" fill="#f472b6" /><rect x="615" y="356" width="89" height="11" fill="#64748b" /><rect x="704" y="356" width="87" height="11" fill="#cbd5e1" />
+      <rect x="49" y="356" width="325" height="11" fill="#db2777" /><rect x="374" y="356" width="121" height="11" fill="#0d1017" /><rect x="495" y="356" width="121" height="11" fill="#f472b6" /><rect x="616" y="356" width="88" height="11" fill="#64748b" /><rect x="704" y="356" width="87" height="11" fill="#cbd5e1" />
     </g>
 
     
       <rect x="49" y="384" width="9" height="9" rx="2.5" fill="#db2777" />
       <text x="64" y="392" fill="#0d1017" font-family="'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">TypeScript</text>
-      <text x="64" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">44.1%</text>
+      <text x="64" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">43.8%</text>
     
       <rect x="200" y="384" width="9" height="9" rx="2.5" fill="#0d1017" />
       <text x="215" y="392" fill="#0d1017" font-family="'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">JavaScript</text>
-      <text x="215" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">16.4%</text>
+      <text x="215" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">16.3%</text>
     
       <rect x="351" y="384" width="9" height="9" rx="2.5" fill="#f472b6" />
       <text x="366" y="392" fill="#0d1017" font-family="'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">HTML</text>
-      <text x="366" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">15.7%</text>
+      <text x="366" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">16.2%</text>
     
       <rect x="502" y="384" width="9" height="9" rx="2.5" fill="#64748b" />
       <text x="517" y="392" fill="#0d1017" font-family="'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">Objective-C</text>
-      <text x="517" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">12.0%</text>
+      <text x="517" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">11.9%</text>
     
       <rect x="653" y="384" width="9" height="9" rx="2.5" fill="#cbd5e1" />
       <text x="668" y="392" fill="#0d1017" font-family="'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">Rust</text>
-      <text x="668" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">11.8%</text>
+      <text x="668" y="407" fill="#6c7388" font-family="'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">11.7%</text>
     
   
   </g>
