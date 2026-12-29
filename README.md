@@ -16,6 +16,14 @@
 
 <br /><br />
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/activity-light.svg" />
+  <img alt="Contribution activity heatmap" src="./assets/activity-dark.svg" width="100%" />
+</picture>
+
+<br /><br />
+
 <a href="https://project-skor-plus-web-i94t.vercel.app/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/work-skorplus-dark.svg?v=4" />
@@ -47,14 +55,6 @@
     <img alt="ArtView iOS 12 Lock Screen Now Playing tweak" src="./assets/work-artview-dark.svg?v=4" width="100%" />
   </picture>
 </a>
-
-<br /><br />
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./assets/activity-light.svg" />
-  <img alt="Contribution activity heatmap" src="./assets/activity-dark.svg" width="100%" />
-</picture>
 
 <br /><br />
 
