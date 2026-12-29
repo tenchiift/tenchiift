@@ -144,21 +144,89 @@ const FONT_DISPLAY = "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe
 const FONT_BODY = "'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const FONT_MONO = "'JetBrains Mono', 'SFMono-Regular', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-const STACK_ITEMS = [
-  "TypeScript",
-  "JavaScript",
-  "Python",
-  "PHP",
-  "Rust",
-  "React",
-  "Laravel",
-  "Tailwind CSS",
-  "Node.js",
-  "Supabase",
-  "MySQL",
-  "Tauri",
-  "iOS / Android",
+const ICONS_DIR = path.resolve("scripts", "icons");
+
+const STACK_GROUPS = [
+  {
+    title: "LANGUAGES & FRONTEND",
+    items: [
+      { id: "typescript", label: "TypeScript" },
+      { id: "javascript", label: "JavaScript" },
+      { id: "python", label: "Python" },
+      { id: "php", label: "PHP" },
+      { id: "react", label: "React" },
+      { id: "tailwindcss", label: "Tailwind CSS" },
+    ],
+  },
+  {
+    title: "BACKEND, DB & CLOUD",
+    items: [
+      { id: "laravel", label: "Laravel" },
+      { id: "nodejs", label: "Node.js" },
+      { id: "supabase", label: "Supabase" },
+      { id: "mysql", label: "MySQL" },
+      { id: "firebase", label: "Firebase" },
+    ],
+  },
+  {
+    title: "DESKTOP, MOBILE & BUILD",
+    items: [
+      { id: "rust", label: "Rust" },
+      { id: "tauri", label: "Tauri" },
+      { id: "vite", label: "Vite" },
+      { id: "docker", label: "Docker" },
+      { id: "apple", label: "Apple / iOS", mono: true },
+      { id: "linux", label: "Linux", mono: true },
+    ],
+  },
+  {
+    title: "DESIGN & WORKFLOW",
+    items: [
+      { id: "figma", label: "Figma" },
+      { id: "framer", label: "Framer" },
+      { id: "git", label: "Git" },
+      { id: "github", label: "GitHub", mono: true },
+      { id: "vscode", label: "VS Code" },
+    ],
+  },
 ];
+
+// Monochrome icons whose original SVG fills are black need light fills in dark mode.
+const MONO_DARK_OVERRIDE = new Set(["rust", "apple", "linux", "github", "framer"]);
+
+function inlineIconSvg(iconId, x, y, size, t, prefix) {
+  const file = path.join(ICONS_DIR, `${iconId}.svg`);
+  if (!fs.existsSync(file)) return "";
+  let raw = fs.readFileSync(file, "utf8");
+
+  const vbMatch = raw.match(/viewBox="([^"]+)"/i);
+  const viewBox = vbMatch ? vbMatch[1] : "0 0 128 128";
+
+  // Extract inner content between <svg ...> and </svg>
+  let inner = raw.replace(/^[\s\S]*?<svg[^>]*>/i, "").replace(/<\/svg>[\s\S]*$/i, "");
+
+  // Namespace internal IDs (gradients, clipPaths, filters) so icons never collide
+  const ids = [...inner.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  const uniqueIds = [...new Set(ids)];
+  for (const oldId of uniqueIds) {
+    const newId = `${prefix}-${iconId}-${oldId}`;
+    inner = inner
+      .replaceAll(`id="${oldId}"`, `id="${newId}"`)
+      .replaceAll(`url(#${oldId})`, `url(#${newId})`)
+      .replaceAll(`href="#${oldId}"`, `href="#${newId}"`);
+  }
+
+  // Ensure monochrome dark-filled icons stay crisp in dark mode
+  if (MONO_DARK_OVERRIDE.has(iconId)) {
+    const fillColor = t.id === "dark" ? "#f1f5f9" : "#0d1017";
+    inner = inner.replaceAll('fill="#181616"', `fill="${fillColor}"`);
+    inner = inner.replaceAll('fill="#000"', `fill="${fillColor}"`);
+    inner = inner.replaceAll('fill="#000000"', `fill="${fillColor}"`);
+    inner = `<g fill="${fillColor}">${inner}</g>`;
+  }
+
+  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${viewBox}" overflow="hidden">${inner}</svg>`;
+}
 
 function esc(value) {
   return String(value ?? "")
@@ -376,32 +444,63 @@ function computeLanguageBreakdown(repos) {
 }
 
 function renderStackCard(repos, t) {
-  const height = 212;
+  const height = 408;
   const langs = computeLanguageBreakdown(repos);
 
-  // Stack pills wrapped into 2 balanced rows max
-  const pillEls = [];
-  let x = 28;
-  let y = 46;
-  const maxX = WIDTH - 28;
-  for (const item of STACK_ITEMS) {
-    const pw = Math.round(item.length * 6.8 + 24);
-    if (x + pw > maxX) {
-      x = 28;
-      y += 30;
-    }
-    pillEls.push(
-      `<rect x="${x}" y="${y}" width="${pw}" height="24" rx="7" fill="${t.chipBg}" stroke="${t.chipBorder}" stroke-width="1" />` +
-      `<text x="${x + pw / 2}" y="${y + 15.5}" text-anchor="middle" fill="${t.chipText}" font-family="${FONT_MONO}" font-size="11" font-weight="500">${esc(item)}</text>`
-    );
-    x += pw + 8;
-  }
+  const subBg = t.id === "dark" ? "rgba(255,255,255,0.025)" : "#f7f8fa";
+  const tileBg = t.id === "dark" ? "#1b2130" : "#ffffff";
+  const tileBorder = t.id === "dark" ? "rgba(255,255,255,0.09)" : "rgba(13,16,23,0.09)";
 
-  // Segmented language bar
-  const barX = 28;
-  const barY = 148;
-  const barW = WIDTH - 56;
-  const barH = 12;
+  // 2x2 grid of category boxes
+  const boxW = 386;
+  const boxH = 104;
+  const gap = 14;
+  const originX = 27;
+  const originY = 48;
+
+  const groupBlocks = STACK_GROUPS.map((group, gi) => {
+    const col = gi % 2;
+    const row = Math.floor(gi / 2);
+    const bx = originX + col * (boxW + gap);
+    const by = originY + row * (boxH + gap);
+
+    const tileSize = 42;
+    const tileGap = 11;
+    const totalW = group.items.length * tileSize + (group.items.length - 1) * tileGap;
+    const startTileX = bx + Math.round((boxW - totalW) / 2);
+    const tileY = by + 44;
+
+    const iconTiles = group.items.map((item, ii) => {
+      const tx = startTileX + ii * (tileSize + tileGap);
+      const iconSize = 26;
+      const ix = tx + (tileSize - iconSize) / 2;
+      const iy = tileY + (tileSize - iconSize) / 2;
+      return `
+        <g>
+          <title>${esc(item.label)}</title>
+          <rect x="${tx}" y="${tileY}" width="${tileSize}" height="${tileSize}" rx="10" fill="${tileBg}" stroke="${tileBorder}" stroke-width="1" />
+          ${inlineIconSvg(item.id, ix, iy, iconSize, t, `sk-${t.id}`)}
+        </g>
+      `;
+    });
+
+    return `
+      <rect x="${bx}" y="${by}" width="${boxW}" height="${boxH}" rx="12" fill="${subBg}" stroke="${t.border}" stroke-width="1" />
+      <text x="${bx + boxW / 2}" y="${by + 27}" text-anchor="middle" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.2" font-weight="600" letter-spacing="1.2">${esc(group.title)}</text>
+      ${iconTiles.join("")}
+    `;
+  });
+
+  // Bottom Languages inner panel
+  const langBoxX = originX;
+  const langBoxY = originY + 2 * (boxH + gap);
+  const langBoxW = boxW * 2 + gap;
+  const langBoxH = 104;
+
+  const barX = langBoxX + 22;
+  const barY = langBoxY + 42;
+  const barW = langBoxW - 44;
+  const barH = 11;
   let segX = barX;
   const segs = langs.map((lang, i) => {
     const isLast = i === langs.length - 1;
@@ -411,35 +510,34 @@ function renderStackCard(repos, t) {
     return el;
   });
 
-  // Language legend
   const legendCols = langs.map((lang, i) => {
-    const lx = 28 + i * 158;
+    const lx = barX + i * 151;
     const color = t.barColors[i % t.barColors.length];
     return `
-      <rect x="${lx}" y="176" width="9" height="9" rx="2.5" fill="${color}" />
-      <text x="${lx + 15}" y="184" fill="${t.text}" font-family="${FONT_BODY}" font-size="12.5" font-weight="600">${esc(lang.name)}</text>
-      <text x="${lx + 15}" y="198" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.5">${lang.pct.toFixed(1)}%</text>
+      <rect x="${lx}" y="${langBoxY + 70}" width="9" height="9" rx="2.5" fill="${color}" />
+      <text x="${lx + 15}" y="${langBoxY + 78}" fill="${t.text}" font-family="${FONT_BODY}" font-size="12.5" font-weight="600">${esc(lang.name)}</text>
+      <text x="${lx + 15}" y="${langBoxY + 93}" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.5">${lang.pct.toFixed(1)}%</text>
     `;
   });
 
   const extraDefs = `
     <clipPath id="stack-bar-${t.id}">
-      <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="6" ry="6" />
+      <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="5.5" ry="5.5" />
     </clipPath>
   `;
 
   const inner = `
-    <text x="28" y="31" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.5" font-weight="600" letter-spacing="1.2">STACK</text>
-    <text x="${WIDTH - 28}" y="31" text-anchor="end" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10">tools I build with</text>
+    <rect x="27" y="21" width="7" height="7" rx="2" fill="${t.pink}" />
+    <text x="42" y="29" fill="${t.text}" font-family="${FONT_MONO}" font-size="12" font-weight="700" letter-spacing="1.1">TECH STACK &amp; LANGUAGES</text>
+    <text x="${WIDTH - 27}" y="29" text-anchor="end" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.5">synced daily</text>
 
-    ${pillEls.join("")}
+    ${groupBlocks.join("")}
 
-    <line x1="28" y1="115" x2="${WIDTH - 28}" y2="115" stroke="${t.rule}" stroke-width="1" stroke-dasharray="3 4" />
+    <rect x="${langBoxX}" y="${langBoxY}" width="${langBoxW}" height="${langBoxH}" rx="12" fill="${subBg}" stroke="${t.border}" stroke-width="1" />
+    <text x="${barX}" y="${langBoxY + 26}" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.5" font-weight="600" letter-spacing="1.1">TOP ${langs.length} LANGUAGES</text>
+    <text x="${barX + barW}" y="${langBoxY + 26}" text-anchor="end" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10">source repos · excludes Tee-V APK dump</text>
 
-    <text x="28" y="137" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.5" font-weight="600" letter-spacing="1.2">LANGUAGES</text>
-    <text x="${WIDTH - 28}" y="137" text-anchor="end" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10">source repos · excludes Tee-V APK dump</text>
-
-    <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="6" fill="${t.barTrack}" />
+    <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="5.5" fill="${t.barTrack}" />
     <g clip-path="url(#stack-bar-${t.id})">
       ${segs.join("")}
     </g>
