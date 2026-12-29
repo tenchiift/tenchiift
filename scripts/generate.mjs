@@ -252,8 +252,7 @@ function renderHero(user, t, avatarUri) {
 
   const avatarBlock = hasAvatar
     ? `
-    <!-- Centered avatar (Profile A) -->
-    <rect x="${avX - 3}" y="${avY - 3}" width="${avSize + 6}" height="${avSize + 6}" rx="22" ry="22" fill="none" stroke="${t.id === "dark" ? "rgba(249,168,212,0.55)" : "rgba(219,39,119,0.45)"}" stroke-width="1.6" />
+    <!-- Centered avatar (Profile A, no outline) -->
     <image href="${avatarUri}" x="${avX}" y="${avY}" width="${avSize}" height="${avSize}" clip-path="url(#hero-${t.id}-av)" preserveAspectRatio="xMidYMid slice" />
     `
     : "";
@@ -306,87 +305,54 @@ function renderWorkCard(project, t, thumbUri) {
   const featured = Boolean(project.featured);
   const accent = featured ? t.pink : t.textMuted;
 
-  if (hasThumb) {
-    const height = 132;
-    const thumbX = 640;
-    const thumbY = 18;
-    const thumbW = 176;
-    const thumbH = 96;
-    const lines = wrapText(project.description, 62);
-    const pills = [];
-    let px = 28;
-    for (const tag of project.tags) {
-      const pw = Math.round(tag.length * 6.6 + 20);
-      pills.push(
-        `<rect x="${px}" y="89" width="${pw}" height="22" rx="6" fill="${t.chipBg}" stroke="${t.chipBorder}" stroke-width="1" />` +
-        `<text x="${px + pw / 2}" y="103.5" text-anchor="middle" fill="${t.chipText}" font-family="${FONT_MONO}" font-size="10.2" font-weight="500">${esc(tag)}</text>`
-      );
-      px += pw + 8;
-    }
-
-    const extraDefs = `
-      <clipPath id="work-${project.slug}-${t.id}-thumb">
-        <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" />
-      </clipPath>
-    `;
-
-    const inner = `
-      <rect x="28" y="25" width="8" height="8" rx="2" fill="${accent}" />
-      <text x="46" y="34" fill="${t.text}" font-family="${FONT_DISPLAY}" font-size="17" font-weight="700">${esc(project.title)}</text>
-      <text x="46" y="57" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5">${esc(lines[0] || "")}</text>
-      ${lines[1] ? `<text x="46" y="75" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5">${esc(lines[1])}</text>` : ""}
-      ${pills.join("")}
-      <text x="622" y="104" text-anchor="end" fill="${t.pink}" font-family="${FONT_MONO}" font-size="10.5" font-weight="600">${esc(project.cta)}</text>
-
-      <!-- Project A right-side thumbnail -->
-      <image href="${thumbUri}" x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" clip-path="url(#work-${project.slug}-${t.id}-thumb)" preserveAspectRatio="xMidYMid slice" />
-      <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" fill="none" stroke="${t.border}" stroke-width="1" />
-    `;
-    return cardShell(height, t, `work-${project.slug}-${t.id}`, inner, extraDefs);
-  }
-
-  const height = 108;
-
-  const badgeText = esc(project.status);
-  const badgeW = Math.max(96, Math.round(badgeText.length * 7.4 + 28));
-  const badgeX = WIDTH - 28 - badgeW;
-
+  const height = 132;
+  const thumbX = 640;
+  const thumbY = 18;
+  const thumbW = 176;
+  const thumbH = 96;
+  const lines = wrapText(project.description, 62);
   const pills = [];
   let px = 28;
   for (const tag of project.tags) {
     const pw = Math.round(tag.length * 6.6 + 20);
     pills.push(
-      `<rect x="${px}" y="68" width="${pw}" height="22" rx="6" fill="${t.chipBg}" stroke="${t.chipBorder}" stroke-width="1" />` +
-      `<text x="${px + pw / 2}" y="82.5" text-anchor="middle" fill="${t.chipText}" font-family="${FONT_MONO}" font-size="10.5" font-weight="500">${esc(tag)}</text>`
+      `<rect x="${px}" y="89" width="${pw}" height="22" rx="6" fill="${t.chipBg}" stroke="${t.chipBorder}" stroke-width="1" />` +
+      `<text x="${px + pw / 2}" y="103.5" text-anchor="middle" fill="${t.chipText}" font-family="${FONT_MONO}" font-size="10.2" font-weight="500">${esc(tag)}</text>`
     );
     px += pw + 8;
   }
 
-  const rightMeta = [
-    project.stars > 0 ? `★ ${project.stars}` : null,
-    project.updated ? `Updated ${project.updated}` : null,
-  ].filter(Boolean).join(" · ");
+  const extraDefs = hasThumb
+    ? `
+      <clipPath id="work-${project.slug}-${t.id}-thumb">
+        <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" />
+      </clipPath>
+    `
+    : "";
+
+  const thumbBlock = hasThumb
+    ? `
+      <image href="${thumbUri}" x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" clip-path="url(#work-${project.slug}-${t.id}-thumb)" preserveAspectRatio="xMidYMid slice" />
+      <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" fill="none" stroke="${t.border}" stroke-width="1" />
+    `
+    : `
+      <rect x="${thumbX}" y="${thumbY}" width="${thumbW}" height="${thumbH}" rx="10" ry="10" fill="${t.pillBg}" fill-opacity="0.45" stroke="${t.id === "dark" ? "rgba(249,168,212,0.28)" : "rgba(219,39,119,0.26)"}" stroke-width="1.1" stroke-dasharray="4 4" />
+      <text x="${thumbX + thumbW / 2}" y="${thumbY + 46}" text-anchor="middle" fill="${t.pink}" font-family="${FONT_MONO}" font-size="10" font-weight="600" letter-spacing="0.5">${esc(project.status)}</text>
+      <text x="${thumbX + thumbW / 2}" y="${thumbY + 62}" text-anchor="middle" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="9.5">Preview soon</text>
+    `;
 
   const inner = `
-    <!-- Accent edge dot + title -->
-    <rect x="28" y="24" width="8" height="8" rx="2" fill="${accent}" />
-    <text x="46" y="33" fill="${t.text}" font-family="${FONT_DISPLAY}" font-size="17" font-weight="700">${esc(project.title)}</text>
-
-    <!-- Status badge -->
-    <rect x="${badgeX}" y="16" width="${badgeW}" height="22" rx="11" fill="${featured ? t.pillBg : t.chipBg}" stroke="${featured ? t.pillBorder : t.chipBorder}" stroke-width="1" />
-    <text x="${badgeX + badgeW / 2}" y="30.5" text-anchor="middle" fill="${featured ? t.pink : t.textSoft}" font-family="${FONT_MONO}" font-size="9.5" font-weight="600" letter-spacing="0.4">${badgeText}</text>
-
-    <!-- Description -->
-    <text x="28" y="55" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5" font-weight="400">${esc(project.description)}</text>
-
-    <!-- Tags -->
+    <rect x="28" y="25" width="8" height="8" rx="2" fill="${accent}" />
+    <text x="46" y="34" fill="${t.text}" font-family="${FONT_DISPLAY}" font-size="17" font-weight="700">${esc(project.title)}</text>
+    <text x="46" y="57" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5">${esc(lines[0] || "")}</text>
+    ${lines[1] ? `<text x="46" y="75" fill="${t.textSoft}" font-family="${FONT_BODY}" font-size="13.5">${esc(lines[1])}</text>` : ""}
     ${pills.join("")}
+    <text x="622" y="104" text-anchor="end" fill="${t.pink}" font-family="${FONT_MONO}" font-size="10.5" font-weight="600">${esc(project.cta)}</text>
 
-    <!-- Right meta -->
-    <text x="${WIDTH - 28}" y="83" text-anchor="end" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.5">${esc(rightMeta)}${rightMeta ? "  ·  " : ""}<tspan fill="${t.pink}" font-weight="600">${esc(project.cta)}</tspan></text>
+    <!-- Project A right-side thumbnail / preview slot -->
+    ${thumbBlock}
   `;
-
-  return cardShell(height, t, `work-${project.slug}-${t.id}`, inner);
+  return cardShell(height, t, `work-${project.slug}-${t.id}`, inner, extraDefs);
 }
 
 function computeLanguageBreakdown(repos) {

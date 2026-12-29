@@ -8,5 +8,5 @@ Drop real images here and `scripts/generate.mjs` will automatically embed them i
 - `teev.png` (or `.jpg` / `.webp`) -> Right-side thumbnail in the Tee-V card (Project A)
 - `clipture.png` (or `.jpg` / `.webp`) -> Right-side thumbnail in the Clipture card (Project A)
 
-If a project image is missing, that card cleanly keeps the full-width text layout until you add the file.
+If a project image is missing, that card displays a clean `Preview soon` placeholder slot until you add the file.
 Keep screenshots compact (around `480px` wide) so generated SVGs stay fast to load.
