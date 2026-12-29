@@ -150,82 +150,95 @@ const STACK_GROUPS = [
   {
     title: "LANGUAGES & FRONTEND",
     items: [
-      { id: "typescript", label: "TypeScript" },
-      { id: "javascript", label: "JavaScript" },
+      { id: "typescript", label: "TS" },
+      { id: "javascript", label: "JS" },
       { id: "python", label: "Python" },
       { id: "php", label: "PHP" },
       { id: "react", label: "React" },
-      { id: "tailwindcss", label: "Tailwind CSS" },
+      { id: "tailwindcss", label: "Tailwind" },
     ],
   },
   {
-    title: "BACKEND, DB & CLOUD",
+    title: "BACKEND & DATABASE",
     items: [
       { id: "laravel", label: "Laravel" },
       { id: "nodejs", label: "Node.js" },
       { id: "supabase", label: "Supabase" },
       { id: "mysql", label: "MySQL" },
-      { id: "firebase", label: "Firebase" },
     ],
   },
   {
-    title: "DESKTOP, MOBILE & BUILD",
+    title: "MOBILE",
     items: [
-      { id: "rust", label: "Rust" },
-      { id: "tauri", label: "Tauri" },
-      { id: "vite", label: "Vite" },
-      { id: "docker", label: "Docker" },
-      { id: "apple", label: "Apple / iOS", mono: true },
-      { id: "linux", label: "Linux", mono: true },
+      { id: "apple", label: "iOS" },
+      { id: "android", label: "Android" },
     ],
   },
   {
     title: "DESIGN & WORKFLOW",
     items: [
       { id: "figma", label: "Figma" },
-      { id: "framer", label: "Framer" },
+      { id: "recto", label: "Recto" },
       { id: "git", label: "Git" },
-      { id: "github", label: "GitHub", mono: true },
-      { id: "vscode", label: "VS Code" },
+      { id: "github", label: "GitHub" },
     ],
   },
 ];
 
 // Monochrome icons whose original SVG fills are black need light fills in dark mode.
-const MONO_DARK_OVERRIDE = new Set(["rust", "apple", "linux", "github", "framer"]);
+const MONO_DARK_OVERRIDE = new Set(["apple", "github"]);
 
-function inlineIconSvg(iconId, x, y, size, t, prefix) {
-  const file = path.join(ICONS_DIR, `${iconId}.svg`);
-  if (!fs.existsSync(file)) return "";
-  let raw = fs.readFileSync(file, "utf8");
+function inlineIconGraphic(iconId, x, y, size, t, prefix) {
+  // Prefer SVG vector icon; fall back to PNG (e.g. recto.png) as base64 <image>
+  const pngFile = path.join(ICONS_DIR, `${iconId}.png`);
+  const svgFile = path.join(ICONS_DIR, `${iconId}.svg`);
 
-  const vbMatch = raw.match(/viewBox="([^"]+)"/i);
-  const viewBox = vbMatch ? vbMatch[1] : "0 0 128 128";
+  if (fs.existsSync(svgFile)) {
+    const raw = fs.readFileSync(svgFile, "utf8");
+    const vbMatch = raw.match(/viewBox="([^"]+)"/i);
+    const [minX, minY, vbW, vbH] = (vbMatch ? vbMatch[1] : "0 0 128 128")
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
 
-  // Extract inner content between <svg ...> and </svg>
-  let inner = raw.replace(/^[\s\S]*?<svg[^>]*>/i, "").replace(/<\/svg>[\s\S]*$/i, "");
+    let inner = raw.replace(/^[\s\S]*?<svg[^>]*>/i, "").replace(/<\/svg>[\s\S]*$/i, "");
 
-  // Namespace internal IDs (gradients, clipPaths, filters) so icons never collide
-  const ids = [...inner.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
-  const uniqueIds = [...new Set(ids)];
-  for (const oldId of uniqueIds) {
-    const newId = `${prefix}-${iconId}-${oldId}`;
-    inner = inner
-      .replaceAll(`id="${oldId}"`, `id="${newId}"`)
-      .replaceAll(`url(#${oldId})`, `url(#${newId})`)
-      .replaceAll(`href="#${oldId}"`, `href="#${newId}"`);
+    // Namespace internal IDs (gradients, clipPaths, filters) so icons never collide
+    const ids = [...inner.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    for (const oldId of new Set(ids)) {
+      const newId = `${prefix}-${iconId}-${oldId}`;
+      inner = inner
+        .replaceAll(`id="${oldId}"`, `id="${newId}"`)
+        .replaceAll(`url(#${oldId})`, `url(#${newId})`)
+        .replaceAll(`href="#${oldId}"`, `href="#${newId}"`);
+    }
+
+    // Ensure monochrome dark-filled icons stay crisp in dark mode
+    if (MONO_DARK_OVERRIDE.has(iconId)) {
+      const fillColor = t.id === "dark" ? "#f1f5f9" : "#0d1017";
+      inner = inner.replaceAll('fill="#181616"', `fill="${fillColor}"`);
+      inner = inner.replaceAll('fill="#000"', `fill="${fillColor}"`);
+      inner = inner.replaceAll('fill="#000000"', `fill="${fillColor}"`);
+      inner = `<g fill="${fillColor}">${inner}</g>`;
+    }
+
+    // Flat <g transform> (no nested <svg>) so GitHub camo and all browsers render reliably
+    const scale = Math.min(size / (vbW || 128), size / (vbH || 128));
+    const tx = x + (size - (vbW || 128) * scale) / 2 - (minX || 0) * scale;
+    const ty = y + (size - (vbH || 128) * scale) / 2 - (minY || 0) * scale;
+    return `<g transform="translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) scale(${scale.toFixed(4)})">${inner}</g>`;
   }
 
-  // Ensure monochrome dark-filled icons stay crisp in dark mode
-  if (MONO_DARK_OVERRIDE.has(iconId)) {
-    const fillColor = t.id === "dark" ? "#f1f5f9" : "#0d1017";
-    inner = inner.replaceAll('fill="#181616"', `fill="${fillColor}"`);
-    inner = inner.replaceAll('fill="#000"', `fill="${fillColor}"`);
-    inner = inner.replaceAll('fill="#000000"', `fill="${fillColor}"`);
-    inner = `<g fill="${fillColor}">${inner}</g>`;
+  if (fs.existsSync(pngFile)) {
+    const b64 = fs.readFileSync(pngFile).toString("base64");
+    const clipId = `${prefix}-${iconId}-clip`;
+    return (
+      `<clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${size}" height="${size}" rx="6" ry="6" /></clipPath>` +
+      `<image href="data:image/png;base64,${b64}" x="${x}" y="${y}" width="${size}" height="${size}" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice" />`
+    );
   }
 
-  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${viewBox}" overflow="hidden">${inner}</svg>`;
+  return "";
 }
 
 function esc(value) {
@@ -444,16 +457,16 @@ function computeLanguageBreakdown(repos) {
 }
 
 function renderStackCard(repos, t) {
-  const height = 408;
+  const height = 438;
   const langs = computeLanguageBreakdown(repos);
 
   const subBg = t.id === "dark" ? "rgba(255,255,255,0.025)" : "#f7f8fa";
   const tileBg = t.id === "dark" ? "#1b2130" : "#ffffff";
   const tileBorder = t.id === "dark" ? "rgba(255,255,255,0.09)" : "rgba(13,16,23,0.09)";
 
-  // 2x2 grid of category boxes
+  // 2x2 grid of category boxes (with text labels below every icon)
   const boxW = 386;
-  const boxH = 104;
+  const boxH = 119;
   const gap = 14;
   const originX = 27;
   const originY = 48;
@@ -464,29 +477,29 @@ function renderStackCard(repos, t) {
     const bx = originX + col * (boxW + gap);
     const by = originY + row * (boxH + gap);
 
-    const tileSize = 42;
-    const tileGap = 11;
+    const tileSize = 40;
+    const tileGap = group.items.length >= 6 ? 16 : 24;
     const totalW = group.items.length * tileSize + (group.items.length - 1) * tileGap;
     const startTileX = bx + Math.round((boxW - totalW) / 2);
-    const tileY = by + 44;
+    const tileY = by + 42;
 
     const iconTiles = group.items.map((item, ii) => {
       const tx = startTileX + ii * (tileSize + tileGap);
-      const iconSize = 26;
+      const iconSize = 25;
       const ix = tx + (tileSize - iconSize) / 2;
       const iy = tileY + (tileSize - iconSize) / 2;
       return `
         <g>
-          <title>${esc(item.label)}</title>
           <rect x="${tx}" y="${tileY}" width="${tileSize}" height="${tileSize}" rx="10" fill="${tileBg}" stroke="${tileBorder}" stroke-width="1" />
-          ${inlineIconSvg(item.id, ix, iy, iconSize, t, `sk-${t.id}`)}
+          ${inlineIconGraphic(item.id, ix, iy, iconSize, t, `sk-${t.id}`)}
+          <text x="${tx + tileSize / 2}" y="${tileY + tileSize + 15}" text-anchor="middle" fill="${t.textSoft}" font-family="${FONT_MONO}" font-size="9.2" font-weight="500">${esc(item.label)}</text>
         </g>
       `;
     });
 
     return `
       <rect x="${bx}" y="${by}" width="${boxW}" height="${boxH}" rx="12" fill="${subBg}" stroke="${t.border}" stroke-width="1" />
-      <text x="${bx + boxW / 2}" y="${by + 27}" text-anchor="middle" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.2" font-weight="600" letter-spacing="1.2">${esc(group.title)}</text>
+      <text x="${bx + boxW / 2}" y="${by + 25}" text-anchor="middle" fill="${t.textMuted}" font-family="${FONT_MONO}" font-size="10.2" font-weight="600" letter-spacing="1.2">${esc(group.title)}</text>
       ${iconTiles.join("")}
     `;
   });
